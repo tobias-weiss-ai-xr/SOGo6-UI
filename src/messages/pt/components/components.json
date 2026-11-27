@@ -6,7 +6,8 @@
             }
         },
         "color-picker": {
-            "custom-color": "Cor Personalizada"
+            "custom-color": "Cor Personalizada",
+            "choose-color": "Escolher cor"
         },
         "duration-picker": {
             "noReminder": "Sem lembrete",

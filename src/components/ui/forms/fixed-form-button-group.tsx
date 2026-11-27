@@ -50,7 +50,7 @@ const FixedFormButtonGroup: React.FC<FixedFormButtonGroupProps> = ({
       <Button
         className={cn(
           'shadow-lg',
-          isInline ? 'gap-2 rounded-lg px-6 py-3' : 'rounded-full p-7'
+          isInline ? 'gap-2 rounded-lg px-6 py-3' : 'h-14 w-14 rounded-full'
         )}
         size={isInline ? 'default' : 'icon'}
         type="button"
@@ -81,7 +81,7 @@ const FixedFormButtonGroup: React.FC<FixedFormButtonGroupProps> = ({
         <Button
           className={cn(
             'shadow-lg',
-            isInline ? 'gap-2 rounded-lg px-6 py-3' : 'rounded-full p-7'
+            isInline ? 'gap-2 rounded-lg px-6 py-3' : 'h-14 w-14 rounded-full'
           )}
           size={isInline ? 'default' : 'icon'}
           type="submit"

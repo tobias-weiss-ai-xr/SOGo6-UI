@@ -90,11 +90,7 @@ export function CalendarToolbar({
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button
-            variant="outline"
-            size={isMobile ? 'sm' : 'default'}
-            onClick={onNavigateToday}
-          >
+          <Button variant="outline" size="sm" onClick={onNavigateToday}>
             {t('today.string')}
           </Button>
           <Button
@@ -138,9 +134,7 @@ export function CalendarToolbar({
             <SelectItem value={Views.MONTH}>
               {t('views.month.string')}
             </SelectItem>
-            <SelectItem value={Views.WEEK}>
-              {t('views.week.string')}
-            </SelectItem>
+            <SelectItem value={Views.WEEK}>{t('views.week.string')}</SelectItem>
             <SelectItem value={Views.DAY}>{t('views.day.string')}</SelectItem>
             <SelectItem value={Views.AGENDA}>
               {t('views.schedule.string')}

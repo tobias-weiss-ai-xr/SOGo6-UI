@@ -49,7 +49,9 @@ export function ColorPicker({
           type="button"
           style={{ backgroundColor: resolvedValue }}
           disabled={disabled}
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 transition-colors hover:border-gray-400 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+          aria-label={t('choose-color')}
+          title={t('choose-color')}
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 transition-colors hover:border-gray-400 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
         />
       </PopoverTrigger>
       <PopoverContent className="w-64 p-3" align="start">
@@ -60,6 +62,8 @@ export function ColorPicker({
               type="button"
               onClick={() => onChange(color)}
               style={{ backgroundColor: color }}
+              aria-label={`${t('choose-color')}: ${color}`}
+              title={color}
               className="relative h-8 w-8 rounded-md border-2 border-gray-300 transition-all hover:scale-110 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:outline-none"
             >
               {resolvedValue === color && (
@@ -79,6 +83,7 @@ export function ColorPicker({
               <input
                 type="color"
                 value={resolvedValue}
+                aria-label={t('choose-color')}
                 onChange={(e) => onChange(e.target.value)}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />

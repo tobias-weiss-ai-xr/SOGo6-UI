@@ -719,9 +719,6 @@ input:disabled:focus-visible,
   color: #6b7280;
   opacity: 1;
 }
-.sogo5-classic header input::placeholder + * {
-  color: #6b7280;
-}
 .sogo5-classic header .text-muted-foreground {
   color: #6b7280; /* SOGo5: readable placeholder/overlay text on the teal band */
 }

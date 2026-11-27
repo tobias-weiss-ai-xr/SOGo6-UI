@@ -82,3 +82,21 @@ describe('FixedFormButtonGroup', () => {
     expect(screen.getByText('Confirm')).toBeInTheDocument()
   })
 })
+
+describe('FixedFormButtonGroup floating sizing', () => {
+  it('renders both floating buttons as equal 56px circles (no padding-driven size)', () => {
+    render(
+      <FixedFormButtonGroup
+        onReset={jest.fn()}
+        disableReset={false}
+        disableSubmit={false}
+      />
+    )
+    const reset = screen.getByRole('button', { name: /reset/i })
+    const save = screen.getByRole('button', { name: /save/i })
+    for (const button of [reset, save]) {
+      expect(button).toHaveClass('h-14', 'w-14', 'rounded-full')
+      expect(button).not.toHaveClass('p-7')
+    }
+  })
+})

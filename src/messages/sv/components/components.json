@@ -6,7 +6,8 @@
       }
     },
     "color-picker": {
-      "custom-color": "Anpassad färg"
+      "custom-color": "Anpassad färg",
+      "choose-color": "Välj färg"
     },
     "duration-picker": {
       "noReminder": "Ingen påminnelse",

@@ -10,9 +10,9 @@ import {
 } from '@/components/ui/form'
 import FixedFormButtonGroup from '@/components/ui/forms/fixed-form-button-group'
 import { Input } from '@/components/ui/input'
+import { createClientId } from '@/lib/utils/create-client-id'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Trash2 } from 'lucide-react'
-import { createClientId } from '@/lib/utils/create-client-id'
 import { useTranslations } from 'next-intl'
 import React from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
@@ -91,7 +91,8 @@ const MailLabelsSettingsForm: React.FC<MailLabelsSettingsFormProps> = ({
                   name={`${fieldKey}.color`}
                   render={({ field }) => (
                     <ColorContainer
-                      className={`mt-8`}
+                      // the inputs carry labels above them; pin the controls to the inputs' baseline
+                      className="self-end"
                       initialColor={field.value}
                       onColorChange={field.onChange}
                       containerId={`color-container-${i}`}
@@ -125,7 +126,7 @@ const MailLabelsSettingsForm: React.FC<MailLabelsSettingsFormProps> = ({
                 <Button
                   type="button"
                   onClick={() => handleRemoveLabel(i)}
-                  className="mt-8"
+                  className="self-end"
                   size="icon"
                   variant={'ghost'}
                   aria-label={`Remove label ${label.label || 'at position ' + (i + 1)}`}

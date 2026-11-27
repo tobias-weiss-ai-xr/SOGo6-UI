@@ -6,7 +6,8 @@
       }
     },
     "color-picker": {
-      "custom-color": "Προσαρμοσμένο Χρώμα"
+      "custom-color": "Προσαρμοσμένο Χρώμα",
+      "choose-color": "Επιλογή χρώματος"
     },
     "duration-picker": {
       "noReminder": "Χωρίς υπενθύμιση",

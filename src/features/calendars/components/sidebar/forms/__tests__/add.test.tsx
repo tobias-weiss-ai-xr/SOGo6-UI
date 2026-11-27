@@ -59,3 +59,13 @@ describe('AddCalendar', () => {
     expect(useTranslations).toHaveBeenCalledWith('CALENDARS')
   })
 })
+
+describe('AddCalendar group action icon', () => {
+  it('fits the 20px SidebarGroupAction (16px icon, not the 24px lucide default)', () => {
+    const { container } = render(<AddCalendar />)
+    const icon = container.querySelector(
+      '[data-testid="sidebar-group-action"] svg'
+    )
+    expect(icon).toHaveClass('h-4', 'w-4')
+  })
+})

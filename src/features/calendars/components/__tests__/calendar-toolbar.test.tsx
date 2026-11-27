@@ -22,8 +22,9 @@ jest.mock('next-intl', () => ({
 }))
 
 jest.mock('@/components/ui/button', () => ({
-  Button: jest.fn(({ children, onClick, ...props }) => (
-    <button onClick={onClick} {...props}>
+  // React strips a non-numeric `size` attribute from <button>, so surface it as data-size
+  Button: jest.fn(({ children, onClick, size, ...props }) => (
+    <button onClick={onClick} data-size={size} {...props}>
       {children}
     </button>
   )),
@@ -146,5 +147,29 @@ describe('CalendarToolbar', () => {
     expect(mockProps.onNavigateDate).toHaveBeenCalledWith(
       new Date('2024-02-01')
     )
+  })
+})
+
+describe('CalendarToolbar sizing', () => {
+  const mockProps = {
+    view: Views.MONTH,
+    date: new Date('2024-01-15T10:00:00Z'),
+    onViewChange: jest.fn(),
+    onNavigatePrevious: jest.fn(),
+    onNavigateToday: jest.fn(),
+    onNavigateNext: jest.fn(),
+    onNavigateDate: jest.fn(),
+    timezone: 'UTC',
+    onTimezoneChange: jest.fn(),
+  }
+
+  it('renders Previous/Today/Next at one height (icon = h-9, Today = sm = h-9)', () => {
+    render(<CalendarToolbar {...mockProps} />)
+    expect(screen.getByLabelText('Previous')).toHaveAttribute(
+      'data-size',
+      'icon'
+    )
+    expect(screen.getByText('Today')).toHaveAttribute('data-size', 'sm')
+    expect(screen.getByLabelText('Next')).toHaveAttribute('data-size', 'icon')
   })
 })

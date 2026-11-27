@@ -16,7 +16,7 @@ const SidebarSkeleton: React.FC = () => {
       <SidebarGroup>
         <SidebarGroupLabel>{t('sidebar.personals.string')}</SidebarGroupLabel>
         <SidebarGroupAction title="Add Calendar">
-          <Plus />
+          <Plus className="h-4 w-4" />
         </SidebarGroupAction>
         <SidebarGroupContent>
           <Skeleton className="bg-secondary/10 h-10 w-auto" />

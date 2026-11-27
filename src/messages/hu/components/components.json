@@ -6,7 +6,8 @@
       }
     },
     "color-picker": {
-      "custom-color": "Custom Color"
+      "custom-color": "Custom Color",
+      "choose-color": "Szín kiválasztása"
     },
     "duration-picker": {
       "noReminder": "No reminder",

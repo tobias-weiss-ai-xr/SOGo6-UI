@@ -59,7 +59,7 @@ const AddCalendar: React.FC<AddCalendarProps> = () => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <SidebarGroupAction title={t('sidebar.add.string')}>
-          <Plus />
+          <Plus className="h-4 w-4" />
         </SidebarGroupAction>
       </DialogTrigger>
       <DialogContent

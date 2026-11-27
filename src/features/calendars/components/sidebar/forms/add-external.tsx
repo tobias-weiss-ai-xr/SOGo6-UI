@@ -86,7 +86,7 @@ const AddExternalCalendar: React.FC = () => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <SidebarGroupAction title={t('external.add_title.string')}>
-          <Plus />
+          <Plus className="h-4 w-4" />
         </SidebarGroupAction>
       </DialogTrigger>
       <DialogContent

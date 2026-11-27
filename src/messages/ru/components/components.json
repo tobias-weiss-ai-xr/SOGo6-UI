@@ -6,7 +6,8 @@
       }
     },
     "color-picker": {
-      "custom-color": "Свой цвет"
+      "custom-color": "Свой цвет",
+      "choose-color": "Выбрать цвет"
     },
     "duration-picker": {
       "noReminder": "Без напоминания",

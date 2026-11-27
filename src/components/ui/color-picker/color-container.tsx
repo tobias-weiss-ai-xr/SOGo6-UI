@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { PaintBucket } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import React, { useEffect, useRef, useState } from 'react'
 import { Button } from '../button'
 import ColorBox from './color-box'
@@ -19,6 +20,7 @@ const ColorContainer: React.FC<ColorContainerProps> = ({
   containerId,
 }) => {
   const [open, setOpen] = useState(false)
+  const t = useTranslations('COMPONENTS.color-picker')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -47,6 +49,8 @@ const ColorContainer: React.FC<ColorContainerProps> = ({
         type="button"
         onClick={() => setOpen(!open)}
         variant={'ghost'}
+        size={'icon'}
+        aria-label={t('choose-color')}
         style={{ color: initialColor }}
         className={cn(
           'relative -z-0 rounded-full text-sm font-medium transition-colors duration-75',

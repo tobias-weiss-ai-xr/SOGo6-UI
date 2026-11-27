@@ -6,7 +6,8 @@
       }
     },
     "color-picker": {
-      "custom-color": "Custom Color"
+      "custom-color": "Custom Color",
+      "choose-color": "Vybrat barvu"
     },
     "duration-picker": {
       "noReminder": "No reminder",
