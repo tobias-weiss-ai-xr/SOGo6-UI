@@ -18,8 +18,16 @@ jest.mock('@/lib/redux/hooks', () => ({
 }))
 
 jest.mock('@/components/ui/button', () => ({
-  Button: ({ children, onClick, disabled, title, ...props }: any) => (
-    <button onClick={onClick} disabled={disabled} title={title} {...props}>
+  // React drops the non-numeric `size` attribute on <button>, so surface it as
+  // data-size — tests need it to compare the height class of sibling buttons.
+  Button: ({ children, onClick, disabled, title, size, ...props }: any) => (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      data-size={size}
+      {...props}
+    >
       {children}
     </button>
   ),
@@ -150,6 +158,16 @@ describe('ComposeToolbar', () => {
   it('renders the schedule sending menu item', () => {
     render(<ComposeToolbar {...baseProps} />)
     expect(screen.getByText('schedule_sending.string')).toBeInTheDocument()
+  })
+
+  it('sizes the schedule-sending trigger like Send (36px icon, no 32px override)', () => {
+    // In a ButtonGroup the two sit edge to edge: Send is size="sm" (h-9), the
+    // trigger must be the same height. size="icon" is h-9 w-9; a `size-8`
+    // className override shrank it to 32px (alignment audit finding).
+    render(<ComposeToolbar {...baseProps} />)
+    const trigger = screen.getByLabelText('schedule_sending.string')
+    expect(trigger).not.toHaveClass('size-8')
+    expect(trigger).toHaveAttribute('data-size', 'icon')
   })
 
   it('keeps the Send label while a schedule is set', () => {

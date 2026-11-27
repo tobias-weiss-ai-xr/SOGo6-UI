@@ -260,7 +260,6 @@ export function ComposeToolbar({
           <DropdownMenuTrigger asChild>
             <Button
               size="icon"
-              className="size-8"
               aria-label={t('schedule_sending.string')}
               disabled={isSending || isUploading}
             >
