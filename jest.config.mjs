@@ -3,7 +3,14 @@
  * https://jestjs.io/docs/configuration
  */
 
+// Must run BEFORE the `createJestConfig(config)` call below: evaluating that
+// loads next/server.js, which creates Next's AsyncLocalStorage singletons in
+// THIS (parent) realm, and they are fakes that throw unless the global is
+// already present. See the module header. Switch: JEST_NO_GLOBAL_POLYFILLS=1.
+import { GLOBAL_POLYFILLS, installGlobalPolyfills } from './jest.global-polyfills.cjs'
 import nextJest from 'next/jest.js'
+
+installGlobalPolyfills()
 
 const createJestConfig = nextJest({
   dir: './',
@@ -58,3 +65,14 @@ const config = {
 }
 
 export default createJestConfig(config)
+
+// Fail loudly instead of producing a run whose parent process dies at teardown
+// with "Invariant: AsyncLocalStorage accessed in runtime where it is not available".
+// `next/server.js` is evaluated by createJestConfig below; by then the globals
+// must be in place, and nothing may have replaced them with a non-function.
+for (const { global: name, why } of GLOBAL_POLYFILLS) {
+  if (process.env.JEST_NO_GLOBAL_POLYFILLS === '1') break
+  if (typeof globalThis[name] !== 'function') {
+    throw new Error(`jest.config.mjs: globalThis.${name} is missing before next/jest.js loads — ${why}`)
+  }
+}

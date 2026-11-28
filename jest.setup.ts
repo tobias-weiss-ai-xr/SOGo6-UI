@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 import userEvent from '@testing-library/user-event'
-import { AsyncLocalStorage } from 'async_hooks'
 import { webcrypto } from 'crypto'
 import { TextDecoder, TextEncoder } from 'util'
+import { installGlobalPolyfills } from './jest.global-polyfills.cjs'
 
 /**
  * Default user-event delays simulate real typing; under pre-push (full suite,
@@ -22,17 +22,14 @@ if (!globalThis.crypto?.subtle) {
   })
 }
 
-// Next 16's server modules (app-render/async-local-storage) read
-// `globalThis.AsyncLocalStorage`; if it is missing they build a
+// Node globals that jsdom's globalThis lacks. AsyncLocalStorage is the one
+// next 16 hard-requires (app-render/async-local-storage falls back to a
 // FakeAsyncLocalStorage whose run()/exit()/enterWith() throw
-// "Invariant: AsyncLocalStorage accessed in runtime where it is not available".
-// jsdom's globalThis lacks it (next's own server installs it in
-// node-environment-baseline). Same polyfill Next applies, so a late callback
-// from a route/SSE path that touches workAsyncStorage gets a real ALS instead
-// of a throwing fake that kills the worker after "Ran all test suites".
-if (typeof globalThis.AsyncLocalStorage !== 'function') {
-  globalThis.AsyncLocalStorage = AsyncLocalStorage
-}
+// "Invariant: AsyncLocalStorage accessed in runtime where it is not available"
+// and a late callback from a route/SSE/after() path then kills the worker).
+// The table + the JEST_NO_GLOBAL_POLYFILLS switch live in one place; the jest
+// config installs the same set in the parent realm BEFORE `next/jest.js` runs.
+installGlobalPolyfills()
 
 // Polyfill TextEncoder/TextDecoder for Node/jsdom test environment
 if (!globalThis.TextEncoder) {
