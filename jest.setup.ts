@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom'
 import userEvent from '@testing-library/user-event'
+import { AsyncLocalStorage } from 'async_hooks'
 import { webcrypto } from 'crypto'
 import { TextDecoder, TextEncoder } from 'util'
 
@@ -19,6 +20,18 @@ if (!globalThis.crypto?.subtle) {
     value: webcrypto,
     writable: false,
   })
+}
+
+// Next 16's server modules (app-render/async-local-storage) read
+// `globalThis.AsyncLocalStorage`; if it is missing they build a
+// FakeAsyncLocalStorage whose run()/exit()/enterWith() throw
+// "Invariant: AsyncLocalStorage accessed in runtime where it is not available".
+// jsdom's globalThis lacks it (next's own server installs it in
+// node-environment-baseline). Same polyfill Next applies, so a late callback
+// from a route/SSE path that touches workAsyncStorage gets a real ALS instead
+// of a throwing fake that kills the worker after "Ran all test suites".
+if (typeof globalThis.AsyncLocalStorage !== 'function') {
+  globalThis.AsyncLocalStorage = AsyncLocalStorage
 }
 
 // Polyfill TextEncoder/TextDecoder for Node/jsdom test environment
