@@ -79,7 +79,10 @@ describe('CALENDARS.forms.copyEvent.string exists in every locale', () => {
   it('de calendars.json has no untranslated English prose left (ratchet)', () => {
     const en = readMessages('en', 'calendars.json').CALENDARS
     const de = readMessages('de', 'calendars.json').CALENDARS
-    const collect = (node: unknown, path: string[] = []): string[][] => {
+    const collect = (
+      node: unknown,
+      path: string[] = []
+    ): [string[], string][] => {
       if (typeof node === 'string') return [[path, node]]
       if (node && typeof node === 'object') {
         return Object.entries(node as Record<string, unknown>).flatMap(

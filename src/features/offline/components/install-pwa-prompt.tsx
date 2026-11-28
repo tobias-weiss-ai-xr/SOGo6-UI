@@ -1,6 +1,6 @@
-'use client';
+'use client'
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -8,13 +8,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+} from '@/components/ui/dialog'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-interface InstallPwaPromptProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface InstallPwaPromptProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
 /**
@@ -25,37 +26,44 @@ interface InstallPwaPromptProps {
  * - the beforeinstallprompt event has fired at least once
  * - the user has not already dismissed the prompt
  */
-export function InstallPwaPrompt({ open, onOpenChange }: InstallPwaPromptProps): JSX.Element {
-  const t = useTranslations();
+export function InstallPwaPrompt({
+  open,
+  onOpenChange,
+}: InstallPwaPromptProps): JSX.Element {
+  const t = useTranslations()
 
-  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null)
 
-  const onBeforeInstallPrompt = useCallback((e: BeforeInstallPromptEvent) => {
-    e.preventDefault();
-    setPrompt(e);
-  }, []);
+  // not in WindowEventMap -> the listener is typed (e: Event) and narrowed here
+  const onBeforeInstallPrompt = useCallback((e: Event) => {
+    e.preventDefault()
+    setPrompt(e as BeforeInstallPromptEvent)
+  }, [])
 
   useEffect(() => {
-    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-  }, [onBeforeInstallPrompt]);
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
+    return () =>
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
+  }, [onBeforeInstallPrompt])
 
   const onInstall = useCallback(async () => {
-    if (!prompt) return;
-    prompt.prompt();
-    const { outcome } = await prompt.userChoice;
-    setPrompt(null);
+    if (!prompt) return
+    prompt.prompt()
+    const { outcome } = await prompt.userChoice
+    setPrompt(null)
     if (outcome === 'accepted') {
-      onOpenChange(false);
+      onOpenChange(false)
     }
-  }, [prompt, onOpenChange]);
+  }, [prompt, onOpenChange])
 
   return (
     <Dialog open={open && Boolean(prompt)} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('PWA.installPrompt.title')}</DialogTitle>
-          <DialogDescription>{t('PWA.installPrompt.description')}</DialogDescription>
+          <DialogDescription>
+            {t('PWA.installPrompt.description')}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -65,5 +73,5 @@ export function InstallPwaPrompt({ open, onOpenChange }: InstallPwaPromptProps):
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

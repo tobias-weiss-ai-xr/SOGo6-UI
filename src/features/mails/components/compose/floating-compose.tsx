@@ -10,8 +10,8 @@ import { useComposeAttachmentUpload } from '@/features/mails/hooks/use-compose-a
 import { useComposeDraftPersistence } from '@/features/mails/hooks/use-compose-draft-persistence'
 import { useComposeFloatingWindowState } from '@/features/mails/hooks/use-compose-floating-window-state'
 import { useComposeSend } from '@/features/mails/hooks/use-compose-send'
-import { useExchangeOpenCloudTokenMutation } from '@/features/mails/store/opencloud-api'
 import { useExchangeNextcloudTokenMutation } from '@/features/mails/store/nextcloud-api'
+import { useExchangeOpenCloudTokenMutation } from '@/features/mails/store/opencloud-api'
 import { useProfile } from '@/features/user-profile'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAppDispatch, useAppSelector } from '@/lib/redux/hooks'
@@ -241,7 +241,7 @@ export const FloatingCompose: React.FC<FloatingComposeProps> = ({
   // Handle OpenCloud file selection
   const handleOpenCloudFileSelect = async (file: {
     file_path: string
-    share_url: string
+    share_url?: string
     action: string
   }) => {
     dispatch(

@@ -1,70 +1,65 @@
 // Flags and configuration
 export {
+  isPwaBgSyncEnabled,
   isPwaCalendarCacheEnabled,
   isPwaEnabled,
   isPwaMailCacheEnabled,
   isPwaOutboxEnabled,
-  isPwaBgSyncEnabled,
-} from './flags';
-export { pwaStartUrl } from './pwa-start-url';
+} from './flags'
+export { pwaStartUrl } from './pwa-start-url'
 
 // Types
-export type {
-  OutboxRecord,
-} from './types';
 export {
   ATTACHMENT_MAX_BYTES,
   ATTACHMENT_MAX_COUNT,
   MAIL_CACHE_BODIES_MAX,
   MAIL_CACHE_HEADERS_PER_FOLDER,
   MAIL_CACHE_TTL_MS,
-} from './types';
+} from './types'
+export type { OutboxRecord } from './types'
 
 // Network utilities
-export {
-  retryOfflineNavigation,
-  useNetworkStatus,
-} from './network';
-export type { NetworkStatus } from './network';
+export { retryOfflineNavigation, useNetworkStatus } from './network'
+export type { NetworkStatus } from './network'
 
 // Components
 export {
-  default as OfflineFallbackShell,
-  type OfflineFallbackShellProps,
-} from './components/offline-fallback-shell';
-export {
   InstallPwaPrompt,
   type InstallPwaPromptProps,
-} from './components/install-pwa-prompt';
+} from './components/install-pwa-prompt'
 export {
-  default as OfflineBanner,
-  type OfflineBannerProps,
-} from './components/offline-banner';
-export {
-  default as LoginOfflineBanner,
+  LoginOfflineBanner,
   type LoginOfflineBannerProps,
-} from './components/login-offline-banner';
+} from './components/login-offline-banner'
 export {
-  default as OfflineUnavailable,
-  type OfflineUnavailableProps,
-} from './components/offline-unavailable';
+  OfflineBanner,
+  type OfflineBannerProps,
+} from './components/offline-banner'
 export {
-  default as OfflineModuleGate,
+  default as OfflineFallbackShell,
+  type OfflineFallbackShellProps,
+} from './components/offline-fallback-shell'
+export {
+  OfflineModuleGate,
   type OfflineModuleGateProps,
-} from './components/offline-module-gate';
+} from './components/offline-module-gate'
+export {
+  OfflineUnavailable,
+  type OfflineUnavailableProps,
+} from './components/offline-unavailable'
 export {
   PwaStatusBar,
   type PwaStatusBarProps,
-} from './components/pwa-status-bar';
+} from './components/pwa-status-bar'
+export { pwaUpdateReload } from './components/pwa-update-reload'
 export {
   PwaUpdateToast,
   type PwaUpdateToastProps,
-} from './components/pwa-update-toast';
-export { pwaUpdateReload } from './components/pwa-update-reload';
+} from './components/pwa-update-toast'
 export {
   SerwistProviderGate,
   type SerwistProviderGateProps,
-} from './components/serwist-provider-gate';
+} from './components/serwist-provider-gate'
 
 // Database
 export {
@@ -74,10 +69,10 @@ export {
   getOutboxRecord,
   saveOutboxRecord,
   wipeOfflineCache,
-} from './db';
+} from './db'
 
 // Authentication
-export { getAuthToken } from './auth';
+export { getAuthToken } from './auth'
 
 // Outbox
 export {
@@ -87,35 +82,31 @@ export {
   type OutboxAction,
   type OutboxEvent,
   type OutboxEventListener,
-} from './outbox';
+} from './outbox'
 
 // Utilities
+export { cacheClock, isExpired, setCacheClock } from './utils'
+export { blobToBase64 } from './utils/blob-to-base64'
+export { outboxLastErrorSnippet } from './utils/outbox-last-error-snippet'
+export { outboxToListItem } from './utils/outbox-to-list-item'
 export {
-  cacheClock,
-  isExpired,
-  setCacheClock,
-} from './utils';
-export { blobToBase64 } from './utils/blob-to-base64';
-export { outboxLastErrorSnippet } from './utils/outbox-last-error-snippet';
-export { outboxToListItem } from './utils/outbox-to-list-item';
-export {
-  getShareFallbackHtml,
   generatePendingShareId,
+  getShareFallbackHtml,
   parseMailto,
-  type PendingShare,
   type ParsedMailto,
-} from './utils/share';
+  type PendingShare,
+} from './utils/share'
 
 // Hooks
-export { useSyncOnlineStatus } from './hooks';
+export { useSyncOnlineStatus } from './hooks'
 // Context
 export {
   OfflineNavProvider as OfflineNavContextProvider,
   useOfflineNav,
-} from './offline-nav-context';
+} from './offline-nav-context'
 // Install snooze
 export {
   clearPwaInstallSnooze,
   isPwaInstallSnoozed,
   snoozePwaInstallPromptduration,
-} from './install-snooze';
+} from './install-snooze'

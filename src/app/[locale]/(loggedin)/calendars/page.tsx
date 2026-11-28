@@ -444,7 +444,7 @@ const CalendarPage = () => {
                   event={{
                     ...displayEvent,
                     key: undefined,
-                    id: undefined,
+                    id: null,
                     uid: undefined,
                   }}
                   calendarKey={eventCalendarKey}

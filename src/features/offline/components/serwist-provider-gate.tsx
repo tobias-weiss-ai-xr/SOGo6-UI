@@ -1,11 +1,12 @@
-'use client';
+'use client'
 
-import { ReactNode } from 'react';
+import type { JSX } from 'react'
+import { ReactNode } from 'react'
 
-import { isPwaEnabled } from '../flags';
+import { isPwaEnabled } from '../flags'
 
 export interface SerwistProviderGateProps {
-  children: ReactNode;
+  children: ReactNode
 }
 
 /**
@@ -17,9 +18,11 @@ export interface SerwistProviderGateProps {
  * ponytail: PWA is off by default → passthrough; the outbox flush + update
  * toast wiring can be added when a specific offline feature ships.
  */
-export function SerwistProviderGate({ children }: SerwistProviderGateProps): JSX.Element {
+export function SerwistProviderGate({
+  children,
+}: SerwistProviderGateProps): JSX.Element {
   if (!isPwaEnabled()) {
-    return <>{children}</>;
+    return <>{children}</>
   }
-  return <>{children}</>;
+  return <>{children}</>
 }

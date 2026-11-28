@@ -1,13 +1,14 @@
-'use client';
+'use client'
 
-import { ReactNode } from 'react';
+import type { JSX } from 'react'
+import { ReactNode } from 'react'
 
-import { OfflineUnavailable } from './offline-unavailable';
+import { OfflineUnavailable } from './offline-unavailable'
 
 export interface OfflineModuleGateProps {
-  enabled: boolean;
-  feature: string;
-  children: ReactNode;
+  enabled: boolean
+  feature: string
+  children: ReactNode
 }
 
 /**
@@ -20,7 +21,7 @@ export function OfflineModuleGate({
   children,
 }: OfflineModuleGateProps): JSX.Element {
   if (!enabled) {
-    return <OfflineUnavailable feature={feature} />;
+    return <OfflineUnavailable feature={feature} />
   }
-  return <>{children}</>;
+  return <>{children}</>
 }

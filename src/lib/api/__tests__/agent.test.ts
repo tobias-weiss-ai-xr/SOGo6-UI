@@ -22,10 +22,15 @@ jest.mock('../client/base-client', () => ({
   BaseApiClient: class {},
 }))
 
-import { apiClient } from '../client/base-client'
+import { apiClient, type ApiResponse } from '../client/base-client'
 
 const apiClientMock = apiClient as jest.Mocked<typeof apiClient> & {
   unwrapBackendResponse: jest.Mock
+}
+
+/** What the HTTP client hands back: the envelope plus the response meta. */
+function http<T>(data: T): ApiResponse<T> {
+  return { data, status: 200, statusText: 'OK', headers: new Headers() }
 }
 
 function envelope(error_code = 'S000000'): AgentEnvelope<any> {
@@ -90,7 +95,7 @@ describe('AgentApi.execute', () => {
       apiClientMock.delete,
     ]) {
       m.mockReset()
-      m.mockResolvedValue({ data: envelope() })
+      m.mockResolvedValue(http(envelope()))
     }
   })
 
@@ -143,7 +148,7 @@ describe('AgentApi.execute', () => {
   })
 
   it('surfaces facade-level error envelopes without throwing', async () => {
-    apiClientMock.post.mockResolvedValue({ data: envelope('S000513') })
+    apiClientMock.post.mockResolvedValue(http(envelope('S000513')))
     const result = await agent.execute(sendDraft)
     expect(result.error_code).toBe('S000513')
   })
@@ -151,13 +156,13 @@ describe('AgentApi.execute', () => {
 
 describe('AgentApi.getManifest', () => {
   it('fetches and unwraps the manifest envelope', async () => {
-    apiClientMock.get.mockResolvedValue({
-      data: {
+    apiClientMock.get.mockResolvedValue(
+      http({
         error_code: 'S000000',
         error_msg: '',
         data: { version: 1, actions: [{ id: 'mail.send' }] },
-      },
-    })
+      })
+    )
     const manifest = await new AgentApi().getManifest()
     expect(apiClientMock.get).toHaveBeenCalledWith(
       '/api/user/v1/agent/manifest'

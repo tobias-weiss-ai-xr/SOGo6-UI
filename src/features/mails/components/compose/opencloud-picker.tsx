@@ -5,22 +5,23 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
+  useBrowseNextcloudFilesQuery,
+  useExchangeNextcloudTokenMutation,
+  type NextcloudFile,
+} from '@/features/mails/store/nextcloud-api'
+import {
   useBrowseOpenCloudFilesQuery,
   useExchangeOpenCloudTokenMutation,
   useSelectOpenCloudFileMutation,
 } from '@/features/mails/store/opencloud-api'
 import {
-  useBrowseNextcloudFilesQuery,
-  useExchangeNextcloudTokenMutation,
-} from '@/features/mails/store/nextcloud-api'
-import {
   ChevronLeft,
   ChevronRight,
-  File,
   FileText,
   Folder,
   ImageIcon,
   Loader2,
+  File as LucideFile,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ReactNode, useCallback, useState } from 'react'
@@ -36,7 +37,10 @@ function FileIcon({ type }: { type: string }) {
       return <ImageIcon className="h-4 w-4 text-blue-600" aria-hidden="true" />
     default:
       return (
-        <File className="text-muted-foreground h-4 w-4" aria-hidden="true" />
+        <LucideFile
+          className="text-muted-foreground h-4 w-4"
+          aria-hidden="true"
+        />
       )
   }
 }
@@ -79,8 +83,12 @@ export function OpenCloudPicker({
   const [exchangeNcToken, ncTokenResult] = useExchangeNextcloudTokenMutation()
   const [exchangeOcToken, ocTokenResult] = useExchangeOpenCloudTokenMutation()
   const exchangeToken = isNextcloud ? exchangeNcToken : exchangeOcToken
-  const tokenData = (isNextcloud ? ncTokenResult : ocTokenResult).data
-  const exchangedToken = tokenData?.data?.access_token ?? tokenData?.access_token ?? ''
+  // the token mutation answers either the bare token object or the {data: …} envelope
+  const tokenData = (isNextcloud ? ncTokenResult : ocTokenResult).data as
+    | { access_token?: string; data?: { access_token?: string } }
+    | undefined
+  const exchangedToken =
+    tokenData?.data?.access_token ?? tokenData?.access_token ?? ''
   const ncBrowse = useBrowseNextcloudFilesQuery(
     {
       token: externalToken ? externalToken : exchangedToken,
@@ -95,9 +103,17 @@ export function OpenCloudPicker({
     },
     { skip: isNextcloud || (!externalToken && !exchangedToken) }
   )
-  const { data: browseData, isLoading: browseLoading } = isNextcloud
-    ? ncBrowse
-    : ocBrowse
+  // the browse queries answer either the bare listing or the {data: …} envelope
+  type BrowseResult = {
+    data?: { files?: NextcloudFile[] }
+    files?: NextcloudFile[]
+  }
+  const { data: browseData, isLoading: browseLoading } = (
+    isNextcloud ? ncBrowse : ocBrowse
+  ) as {
+    data: BrowseResult | undefined
+    isLoading: boolean
+  }
   const [selectFile, { isLoading: selecting }] =
     useSelectOpenCloudFileMutation()
 
@@ -132,9 +148,7 @@ export function OpenCloudPicker({
       }
       const token = externalToken ? externalToken : exchangedToken
       const filePath =
-        currentPath === '/'
-          ? `/${file.name}`
-          : `${currentPath}/${file.name}`
+        currentPath === '/' ? `/${file.name}` : `${currentPath}/${file.name}`
       try {
         if (isNextcloud) {
           // Download the raw bytes from Nextcloud and attach them like a local file.
@@ -148,7 +162,9 @@ export function OpenCloudPicker({
           )
           if (!resp.ok) throw new Error(`content ${resp.status}`)
           const blob = await resp.blob()
-          const f = new File([blob], file.name, { type: blob.type || 'application/octet-stream' })
+          const f = new File([blob], file.name, {
+            type: blob.type || 'application/octet-stream',
+          })
           onSelect({ file_path: filePath, action: 'attach', file: f })
         } else {
           const result = await selectFile({

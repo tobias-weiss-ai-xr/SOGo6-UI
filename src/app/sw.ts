@@ -1,7 +1,17 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
-import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
-import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist } from 'serwist';
+import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
+import {
+  CacheFirst,
+  ExpirationPlugin,
+  NetworkFirst,
+  NetworkOnly,
+  Serwist,
+} from 'serwist'
+import {
+  OUTBOX_FLUSH_MESSAGE_TYPE,
+  OUTBOX_FLUSH_SYNC_TAG,
+} from '../features/offline/outbox/sync-tags'
 import {
   filterPrecacheEntries,
   isNavigationRequest,
@@ -9,26 +19,24 @@ import {
   OFFLINE_FALLBACK_LOCALES,
   offlineFallbackPath,
   pathnameFromRequestUrl,
-} from './sw-runtime';
-import { handleShareTarget, isShareTargetRequest } from './sw-share';
-
-const OUTBOX_FLUSH_SYNC_TAG = 'outbox-flush';
+} from './sw-runtime'
+import { handleShareTarget, isShareTargetRequest } from './sw-share'
 
 // 7 days in seconds
-const SEVEN_DAYS = 7 * 24 * 60 * 60;
+const SEVEN_DAYS = 7 * 24 * 60 * 60
 // 30 days in seconds
-const THIRTY_DAYS = 30 * 24 * 60 * 60;
+const THIRTY_DAYS = 30 * 24 * 60 * 60
 
 const expire = (maxEntries: number, maxAgeSeconds: number) =>
-  new ExpirationPlugin({ maxEntries, maxAgeSeconds });
+  new ExpirationPlugin({ maxEntries, maxAgeSeconds })
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
-    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined
   }
 }
 
-declare const self: ServiceWorkerGlobalScope;
+declare const self: ServiceWorkerGlobalScope
 
 const serwist = new Serwist({
   precacheEntries: filterPrecacheEntries(self.__SW_MANIFEST),
@@ -76,8 +84,8 @@ const serwist = new Serwist({
     // Precached pages (login, offline)
     {
       matcher: ({ request }) => {
-        if (!isNavigationRequest(request)) return false;
-        return isPrecachedDocumentPath(pathnameFromRequestUrl(request.url));
+        if (!isNavigationRequest(request)) return false
+        return isPrecachedDocumentPath(pathnameFromRequestUrl(request.url))
       },
       handler: new CacheFirst({
         cacheName: 'pages',
@@ -109,9 +117,9 @@ const serwist = new Serwist({
       ...OFFLINE_FALLBACK_LOCALES.map((locale) => ({
         url: `/${locale}/~offline`,
         matcher: ({ request }: { request: Request }) => {
-          if (!isNavigationRequest(request)) return false;
-          const path = pathnameFromRequestUrl(request.url).replace(/\/$/, '');
-          return path === `/${locale}/auth/login`;
+          if (!isNavigationRequest(request)) return false
+          const path = pathnameFromRequestUrl(request.url).replace(/\/$/, '')
+          return path === `/${locale}/auth/login`
         },
       })),
       ...OFFLINE_FALLBACK_LOCALES.map((locale) => ({
@@ -120,47 +128,49 @@ const serwist = new Serwist({
           return (
             isNavigationRequest(request) &&
             offlineFallbackPath(request.url) === `/${locale}/~offline`
-          );
+          )
         },
       })),
       {
         url: '/~offline',
         matcher: ({ request }: { request: Request }) => {
-          return isNavigationRequest(request);
+          return isNavigationRequest(request)
         },
       },
     ],
   },
-});
+})
 
 // Handle Web Share Target API requests
 self.addEventListener('fetch', (event) => {
-  if (!isShareTargetRequest(event.request)) return;
-  event.respondWith(handleShareTarget(event.request));
-});
+  if (!isShareTargetRequest(event.request)) return
+  event.respondWith(handleShareTarget(event.request))
+})
 
-serwist.addEventListeners();
+serwist.addEventListeners()
 
 // Handle skip waiting messages
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
-    void self.skipWaiting();
+    void self.skipWaiting()
   }
-});
+})
 
 // Background sync for outbox flush
 self.addEventListener('sync', ((event: ExtendableEvent) => {
   const syncEvent = event as unknown as {
-    tag: string;
-    waitUntil: (p: Promise<unknown>) => void;
-  };
+    tag: string
+    waitUntil: (p: Promise<unknown>) => void
+  }
   if (syncEvent.tag === OUTBOX_FLUSH_SYNC_TAG) {
     syncEvent.waitUntil(
-      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-        for (const client of clients) {
-          client.postMessage({ type: 'OUTBOX_FLUSH' });
-        }
-      })
-    );
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clients) => {
+          for (const client of clients) {
+            client.postMessage({ type: OUTBOX_FLUSH_MESSAGE_TYPE })
+          }
+        })
+    )
   }
-}) as EventListener);
+}) as EventListener)
