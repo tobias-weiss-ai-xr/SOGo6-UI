@@ -1,8 +1,8 @@
+import type { SharedMailbox } from '@/features/admin-panel/store/admin-panel-api'
 import type {
   ProfileApiResponse,
   ProfileData,
 } from '@/features/user-profile/profile-types'
-import type { SharedMailbox } from '@/features/admin-panel/store/admin-panel-api'
 import { apiSlice, PROFILE_SLICE } from '@/lib/redux/api/api-slice'
 
 /**
@@ -47,11 +47,13 @@ export const profileApi = apiSlice.injectEndpoints({
      */
     getUserSharedMailboxes: builder.query<SharedMailbox[], void>({
       query: () => ({
-        url: 'shared-mailboxes',
+        url: 'shared-mailboxes/', // the server route is /shared-mailboxes/ (strict slashes: no slash -> 308)
         method: 'GET',
       }),
 
-      transformResponse: (response: { mailboxes: SharedMailbox[] }): SharedMailbox[] => {
+      transformResponse: (response: {
+        mailboxes: SharedMailbox[]
+      }): SharedMailbox[] => {
         return response.mailboxes || []
       },
 
