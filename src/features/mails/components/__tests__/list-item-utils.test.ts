@@ -1,8 +1,40 @@
 import { formatDate } from '../list-item-utils'
 
 describe('list-item-utils', () => {
+  // The real Date constructor, captured before any spy is installed. Every
+  // mock below delegates `new Date(args)` to it, so capture it HERE - never
+  // inside a test, where it would already be a mock.
+  const RealDate = Date
+
   describe('formatDate', () => {
-    const now = new Date()
+    // Pin "now" to NOON of the real current day. formatDate() calls new Date()
+    // internally, and with the wall clock the "N minutes/hours ago" fixtures
+    // cross midnight during the first two hours of the day, turning "today"
+    // into yesterday's weekday name (a 00:00-02:00-only failure).
+    const realNow = new RealDate()
+    const now = new Date(
+      realNow.getFullYear(),
+      realNow.getMonth(),
+      realNow.getDate(),
+      12,
+      0,
+      0
+    )
+    beforeEach(() => {
+      jest.spyOn(global, 'Date').mockImplementation(function (
+        this: any,
+        ...args: any[]
+      ) {
+        if (args.length === 0) return now
+        return new (Function.prototype.bind.apply(RealDate, [
+          null,
+          ...args,
+        ]) as any)()
+      })
+    })
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
 
     it('should format date as "Xm" for times less than 1 hour ago today when no translator', () => {
       const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000)
@@ -20,7 +52,7 @@ describe('list-item-utils', () => {
       // Use a fixed reference date to ensure deterministic "this week" calculation
       // Wednesday Jan 8 2025, going back to Monday Jan 6 2025 (same week)
       const refDate = new Date(2025, 0, 8) // Wed Jan 8
-      const realDateConstructor = Date
+      const realDateConstructor = RealDate
       jest.spyOn(global, 'Date').mockImplementation(function (
         this: any,
         ...args: any[]
@@ -47,7 +79,7 @@ describe('list-item-utils', () => {
     it('should format dates from this year as "MMM D"', () => {
       // Use a reference date in late November, checking a date from January same year
       const mockNow = new Date(now.getFullYear(), 10, 8) // November 8 of current year
-      const realDateConstructor = Date
+      const realDateConstructor = RealDate
       jest.spyOn(global, 'Date').mockImplementation(function (
         this: any,
         ...args: any[]
