@@ -1,5 +1,6 @@
 import { getCachedEnvVars } from '@/lib/env-service'
 import { logger } from '@/lib/logger'
+import DOMPurify from 'dompurify'
 import React, { useEffect, useRef } from 'react'
 
 // Resolve API base URL at call time (env may load after module init)
@@ -188,38 +189,33 @@ export function sanitizeEmailHtml(html: string): string {
   if (!html || typeof html !== 'string') return ''
 
   try {
-    return (
-      html
-        // 1. Supprimer <script> (avec contenu)
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-
-        // 2. Supprimer tous les event handlers (onclick, onerror, onload, etc.)
-        .replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, '')
-        .replace(/\s+on\w+\s*=\s*[^\s>]*/gi, '')
-
-        // 3. Bloquer javascript: dans les attributs href
-        .replace(/(href\s*=\s*["'])javascript:/gi, '$1about:blank#blocked-')
-
-        // 4. Bloquer data: URI (sauf images)
-        .replace(/(src\s*=\s*["'])data:(?!image)/gi, '$1about:blank#blocked-')
-
-        // 5. Neutraliser <iframe>, <object>, <embed>
-        .replace(
-          /<(iframe|object|embed)(\s[^>]*)?>/gi,
-          '<div data-blocked="$1"$2>'
-        )
-        .replace(/<\/(iframe|object|embed)>/gi, '</div>')
-
-        // 6. Supprimer <base> (peut rediriger tous les liens relatifs)
-        .replace(/<base\b[^>]*>/gi, '')
-
-        // 7. Neutralize <form> (no unauthorized submit)
-        .replace(/<form(\s[^>]*)?>/gi, '<div data-blocked="form"$1>')
-        .replace(/<\/form>/gi, '</div>')
-
-        // 8. Supprimer <meta> refresh (redirection auto)
-        .replace(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi, '')
-    )
+    // DOMPurify is a real HTML parser (not regex) — it decodes entities before
+    // checking URL schemes, so encodings like ``href="java&#x73;cript:…"`` or
+    // ``href=" javascript:…"`` (leading whitespace) can no longer bypass the
+    // ``javascript:`` block. It also removes event handlers, <script>, <base>,
+    // <meta http-equiv=refresh>, <iframe>/<object>/<embed> and URL-based
+    // vectors (SVG, data:, etc.) while keeping benign mail markup.
+    return DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true },
+      FORBID_TAGS: [
+        'script',
+        'style',
+        'iframe',
+        'object',
+        'embed',
+        'form',
+        'meta',
+        'base',
+        'link',
+        'svg',
+        'math',
+        'template',
+      ],
+      FORBID_ATTR: ['srcdoc', 'formaction'],
+    })
+    // <form> is stripped (its submission was the CSRF surface) and
+    // <iframe>/<object>/<embed> are removed — no placeholder
+    // `<div data-blocked>` remains; UIs must not depend on those.
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
       logger.error('❌ [sanitizeEmailHtml] Error:', { error: error })
@@ -227,6 +223,37 @@ export function sanitizeEmailHtml(html: string): string {
     return '' // In case of error, return empty for security
   }
 }
+
+/**
+ * Keep inline ``data:`` URIs only for images (`data:image/*`), matching the
+ * historical regex behaviour. DOMPurify v3 runs hooks node-level after
+ * attribute sanitizing; attribute values are already DOM-decoded here, so
+ * `data:&#x74;ext/html` cannot slip through.
+ */
+function _drop_non_image_data_uris(node: Element): void {
+  const URL_ATTRS = [
+    'src',
+    'href',
+    'xlink:href',
+    'poster',
+    'action',
+    'background',
+    'cite',
+    'longdesc',
+  ]
+  for (const attrName of URL_ATTRS) {
+    const value = node.getAttribute(attrName)
+    if (value == null) continue
+    const lower = value.trim().toLowerCase()
+    if (lower.startsWith('data:') && !lower.startsWith('data:image/')) {
+      node.removeAttribute(attrName)
+    }
+  }
+}
+
+// Register the data:-URI filter once (DOMPurify v3 takes hooks via addHook).
+if (DOMPurify.addHook)
+  DOMPurify.addHook('afterSanitizeAttributes', _drop_non_image_data_uris)
 
 /**
  * Displays the HTML content of an email in an isolated Shadow DOM
