@@ -1,35 +1,4 @@
 {
-    "COMPOSE": {
-      "from_cloud": {
-        "string": "从 OpenCloud",
-        "context": "Option to attach files from OpenCloud in the compose toolbar"
-      },
-      "opencloud_error": {
-        "string": "从 OpenCloud 附加失败",
-        "context": "Error message when OpenCloud attachment fails"
-      },
-      "opencloud": {
-        "string": "OpenCloud",
-        "context": "Label for OpenCloud file picker",
-        "attached": {
-          "string": "已从 OpenCloud 附加：{name}",
-          "context": "Success message when a file is attached from OpenCloud"
-        }
-      }
-,
-        "from_nextcloud": {
-          "string": "从 Nextcloud",
-          "context": "Option to attach files from Nextcloud in the compose toolbar"
-        },
-        "nextcloud": {
-          "string": "Nextcloud",
-          "context": "Label for Nextcloud file picker",
-          "attached": {
-            "string": "已从 Nextcloud 附加：{name}",
-            "context": "Success message when a file is attached from Nextcloud"
-          }
-        }
-    },
   "schedule_sending": {
     "string": "定时发送",
     "change": "修改时间",

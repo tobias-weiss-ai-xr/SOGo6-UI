@@ -202,36 +202,6 @@
                 "context": "Add a typed email address directly as recipient"
             }
         }
-,
-        "from_cloud": {
-          "string": "Từ OpenCloud",
-          "context": "Option to attach files from OpenCloud in the compose toolbar"
-        },
-        "opencloud_error": {
-          "string": "Đính kèm từ OpenCloud thất bại",
-          "context": "Error message when OpenCloud attachment fails"
-        },
-        "opencloud": {
-          "string": "OpenCloud",
-          "context": "Label for OpenCloud file picker",
-          "attached": {
-            "string": "Đã đính kèm từ OpenCloud: {name}",
-            "context": "Success message when a file is attached from OpenCloud"
-          }
-        }
-,
-        "from_nextcloud": {
-          "string": "Từ Nextcloud",
-          "context": "Option to attach files from Nextcloud in the compose toolbar"
-        },
-        "nextcloud": {
-          "string": "Nextcloud",
-          "context": "Label for Nextcloud file picker",
-          "attached": {
-            "string": "Đã đính kèm từ Nextcloud: {name}",
-            "context": "Success message when a file is attached from Nextcloud"
-          }
-        }
     },
     "scheduleSend": {
         "title": "Schedule Send",
