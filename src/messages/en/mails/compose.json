@@ -208,6 +208,10 @@
       "add_direct": {
         "string": "Add \"{email}\"",
         "context": "Add a typed email address directly as recipient"
+      },
+      "suggestions": {
+        "string": "Suggested recipients",
+        "context": "Accessible label of the suggestion list shown while typing a recipient address"
       }
     },
     "from_cloud": {
