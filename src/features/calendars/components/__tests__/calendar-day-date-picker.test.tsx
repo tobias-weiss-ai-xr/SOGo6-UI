@@ -1,12 +1,21 @@
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { CalendarDayDatePicker } from '../calendar-day-date-picker'
 
 jest.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) =>
     key === 'pickDate.string' ? 'Pick a date' : key,
 }))
+
+jest.mock('@/lib/i18n/date-locales', () => {
+  const { enUS } = require('date-fns/locale/en-US')
+  return {
+    getDateFnsLocale: () => enUS,
+  }
+})
 
 jest.mock('@/components/ui/calendar-lazy', () => ({
   Calendar: ({
@@ -14,40 +23,85 @@ jest.mock('@/components/ui/calendar-lazy', () => ({
   }: {
     onSelect: (date: Date | undefined) => void
   }) => (
-    <button type="button" onClick={() => onSelect(new Date('2024-03-15'))}>
+    <button type="button" onClick={() => onSelect(new Date(2024, 2, 15))}>
       Select March 15
     </button>
   ),
 }))
 
-jest.mock('@/components/ui/popover', () => ({
-  Popover: ({ children, open }: { children: React.ReactNode; open: boolean }) => (
-    <div data-testid="popover" data-open={open}>
-      {children}
-    </div>
-  ),
-  PopoverTrigger: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-  PopoverContent: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="popover-content">{children}</div>
-  ),
-}))
+// Local-time constructors keep the date-fns formatting assertions stable
+// regardless of the machine's timezone.
+const JANUARY_15 = new Date(2024, 0, 15)
+const MARCH_15 = new Date(2024, 2, 15)
+const CLOSED_NAME = 'Pick a date, January 15th, 2024'
+const UPDATED_NAME = 'Pick a date, March 15th, 2024'
 
 describe('CalendarDayDatePicker', () => {
-  it('calls onDateSelect when a day is chosen', () => {
-    const onDateSelect = jest.fn()
+  it('announces the currently selected date in the trigger accessible name', () => {
     render(
       <CalendarDayDatePicker
-        date={new Date('2024-01-15')}
+        date={JANUARY_15}
+        onDateSelect={jest.fn()}
+        label={<span>15 Jan. 2024</span>}
+      />
+    )
+
+    const trigger = screen.getByRole('button', { name: CLOSED_NAME })
+    expect(trigger).toBeInTheDocument()
+  })
+
+  it('keeps Radix popover state semantics on the trigger (aria-expanded / aria-haspopup)', () => {
+    render(<CalendarDayDatePicker date={JANUARY_15} onDateSelect={jest.fn()} />)
+
+    const trigger = screen.getByRole('button', { name: CLOSED_NAME })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('updates the accessible name after picking a date and closes the popover', async () => {
+    const user = userEvent.setup()
+    const onDateSelect = jest.fn()
+
+    const { rerender } = render(
+      <CalendarDayDatePicker
+        date={JANUARY_15}
         onDateSelect={onDateSelect}
         label={<span>15 Jan. 2024</span>}
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pick a date' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Select March 15' }))
+    await user.click(screen.getByRole('button', { name: CLOSED_NAME }))
 
-    expect(onDateSelect).toHaveBeenCalledWith(new Date('2024-03-15'))
+    const trigger = screen.getByRole('button', { name: CLOSED_NAME })
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      screen.getByRole('button', { name: 'Select March 15' })
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Select March 15' }))
+
+    expect(onDateSelect).toHaveBeenCalledTimes(1)
+    expect(onDateSelect).toHaveBeenCalledWith(MARCH_15)
+
+    // Selecting a day closes the popover again
+    expect(
+      screen.queryByRole('button', { name: 'Select March 15' })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: CLOSED_NAME })
+    ).toHaveAttribute('aria-expanded', 'false')
+
+    // Once the parent re-renders with the new date, the name follows
+    rerender(
+      <CalendarDayDatePicker
+        date={MARCH_15}
+        onDateSelect={onDateSelect}
+        label={<span>15 Mar. 2024</span>}
+      />
+    )
+    expect(screen.getByRole('button', { name: UPDATED_NAME })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: CLOSED_NAME })
+    ).not.toBeInTheDocument()
   })
 })
