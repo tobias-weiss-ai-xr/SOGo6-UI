@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { SecondsInput } from '../seconds-input'
 
 jest.mock('next-intl', () => ({
@@ -47,17 +48,30 @@ describe('SecondsInput', () => {
     expect(input).toHaveValue('12')
   })
 
-  it('clamps out-of-range values on blur', async () => {
+  it('clamps out-of-range values on blur (via a controlled parent)', async () => {
     const user = userEvent.setup()
-    const onChange = jest.fn()
-    render(<SecondsInput value={0} onChange={onChange} />)
+    const committedValues: number[] = []
+    function ControlledWrapper() {
+      const [v, setV] = useState(0)
+      return (
+        <SecondsInput
+          value={v}
+          onChange={(next) => {
+            committedValues.push(next)
+            setV(next)
+          }}
+        />
+      )
+    }
+    render(<ControlledWrapper />)
     const input = screen.getByRole('textbox')
     await user.type(input, '9999')
-    // only in-range prefixes are committed live; the out-of-range draft is not
-    expect(onChange).not.toHaveBeenCalledWith(999)
-    expect(onChange).not.toHaveBeenCalledWith(9999)
+    // only in-range prefixes (9, 99) are committed live; the out-of-range
+    // draft itself is never emitted
+    expect(committedValues).not.toContain(999)
+    expect(committedValues).not.toContain(9999)
     await user.tab()
-    expect(onChange).toHaveBeenLastCalledWith(500)
-    expect(input).toHaveValue('500')
+    // blur clamps 9999 → 500 and the controlled parent reflects it
+    await waitFor(() => expect(input).toHaveValue('500'))
   })
 })

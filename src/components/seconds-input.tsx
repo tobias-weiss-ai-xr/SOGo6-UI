@@ -2,7 +2,7 @@
 
 import { Input } from '@/components/ui/input'
 import { useTranslations } from 'next-intl'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 
 interface SecondsInputProps {
   value: number
@@ -14,18 +14,18 @@ const MAX = 500
 
 /**
  * Accessible, localized input for a duration in seconds.
- * - Uses type="text" + inputMode="numeric" (no native number-spinner/UX quirks)
+ * - Uses type="text" + inputMode="numeric" (no native number-spinner quirks)
  * - Empty field does NOT emit onChange (clearing no longer snap-resets to 0)
  * - Out-of-range values are clamped on blur and emitted only if they changed
+ * - The visible text is prop-derived whenever the user is not typing, so
+ *   external `value` changes are reflected without effects or render-refs.
  */
 export function SecondsInput({ value, onChange }: SecondsInputProps) {
   const t = useTranslations('COMPONENTS.seconds-input')
   const inputId = useId()
-  const [draft, setDraft] = useState<string>(value === 0 ? '' : String(value))
-
-  useEffect(() => {
-    setDraft(value === 0 ? '' : String(value))
-  }, [value])
+  // Transient raw input while the user is editing; null = follow the prop.
+  const [raw, setRaw] = useState<string | null>(null)
+  const display = raw ?? (value === 0 ? '' : String(value))
 
   const commit = (next: number) => {
     if (next !== value) {
@@ -48,32 +48,35 @@ export function SecondsInput({ value, onChange }: SecondsInputProps) {
         autoComplete="off"
         placeholder={t('placeholder.string')}
         className="w-24"
-        value={draft}
+        value={display}
         onChange={(event) => {
-          const raw = event.target.value
+          const nextRaw = event.target.value
           // digits only — ignore non-numeric keystrokes entirely
-          if (!/^\d*$/.test(raw)) {
+          if (!/^\d*$/.test(nextRaw)) {
             return
           }
-          setDraft(raw)
-          if (raw !== '') {
-            const n = Number(raw)
+          setRaw(nextRaw)
+          if (nextRaw !== '') {
+            const n = Number(nextRaw)
             if (Number.isFinite(n) && n >= MIN && n <= MAX) {
               commit(n)
             }
           }
         }}
         onBlur={() => {
-          if (draft === '') {
-            // keep the field blank; value is unchanged
+          if (raw === null || raw === '') {
+            // leave the field blank; value is unchanged
+            setRaw(null)
             return
           }
-          const n = Number(draft)
+          const n = Number(raw)
           const clamped = Number.isFinite(n)
             ? Math.min(Math.max(n, MIN), MAX)
             : value
-          setDraft(clamped === 0 ? '' : String(clamped))
-          commit(clamped)
+          setRaw(null)
+          if (clamped !== value) {
+            onChange(clamped)
+          }
         }}
       />
     </div>
