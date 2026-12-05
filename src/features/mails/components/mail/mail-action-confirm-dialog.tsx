@@ -1,6 +1,5 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useRef } from 'react'
 
 export type MailActionConfirmVariant = 'delete' | 'spam' | 'ham'
 
@@ -82,7 +82,9 @@ export function MailActionConfirmDialog({
         ref={contentRef}
         aria-busy={isLoading}
         onEscapeKeyDown={blockDismissal}
-        onInteractOutside={blockDismissal}
+        // NOTE: onInteractOutside/onPointerDownOutside are intentionally
+        // omitted — AlertDialogContentProps (Radix 1.1.15) drops them and
+        // AlertDialog hard-blocks outside dismissal by design.
         onOpenAutoFocus={(event) => {
           // Radix focuses the first tabbable element of the dialog. Keep that
           // away from the destructive confirm button by focusing Cancel

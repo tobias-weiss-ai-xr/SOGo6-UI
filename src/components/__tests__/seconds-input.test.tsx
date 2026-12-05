@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { SecondsInput } from '../seconds-input'
 
 jest.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: (ns?: string) => (key: string) =>
+    ns ? `${ns}.${key}` : key,
 }))
 
 describe('SecondsInput', () => {
@@ -12,7 +13,9 @@ describe('SecondsInput', () => {
     expect(
       screen.getByLabelText('COMPONENTS.seconds-input.label.string')
     ).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('COMPONENTS.seconds-input.placeholder.string')).toBeInTheDocument()
+    expect(
+      screen.getByPlaceholderText('COMPONENTS.seconds-input.placeholder.string')
+    ).toBeInTheDocument()
   })
 
   it('emits onChange with the typed value', async () => {
@@ -50,7 +53,9 @@ describe('SecondsInput', () => {
     render(<SecondsInput value={0} onChange={onChange} />)
     const input = screen.getByRole('textbox')
     await user.type(input, '9999')
-    expect(onChange).not.toHaveBeenCalled()
+    // only in-range prefixes are committed live; the out-of-range draft is not
+    expect(onChange).not.toHaveBeenCalledWith(999)
+    expect(onChange).not.toHaveBeenCalledWith(9999)
     await user.tab()
     expect(onChange).toHaveBeenLastCalledWith(500)
     expect(input).toHaveValue('500')

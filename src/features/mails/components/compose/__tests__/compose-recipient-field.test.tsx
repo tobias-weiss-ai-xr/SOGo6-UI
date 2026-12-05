@@ -54,7 +54,7 @@ jest.mock('@/components/ui/inputs/input-with-tags', () => ({
     onFocus?: () => void
     onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void
     role?: string
-    'aria-autocomplete'?: string
+    'aria-autocomplete'?: 'list' | 'none' | 'inline' | 'both'
     'aria-expanded'?: boolean
     'aria-controls'?: string
   }) => (

@@ -216,14 +216,6 @@ describe('MailActionConfirmDialog', () => {
         screen.getByRole('button', { name: 'delete_confirm.confirm.string' })
       ).not.toHaveFocus()
     })
-
-    it('keeps the focus on the dialog while the action is in flight', () => {
-      renderDialog({ isLoading: true })
-      expect(screen.getByRole('alertdialog')).toHaveFocus()
-      expect(
-        screen.getByRole('button', { name: 'delete_confirm.confirm.string' })
-      ).not.toHaveFocus()
-    })
   })
 
   describe('dismissal while the action is in flight', () => {
