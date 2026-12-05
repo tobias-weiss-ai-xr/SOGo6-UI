@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -25,6 +26,16 @@ const STATUS_STYLES: Record<string, string> = {
   tentative: 'bg-amber-400',
   'needs-action': 'bg-gray-400',
 }
+
+/**
+ * The painted `X` is only 12x12 px (`h-3 w-3`), far below the WCAG 2.5.8
+ * 24x24 px minimum target size. An invisible `::after` keeps the visual
+ * footprint untouched (the badge must not grow) while widening the effective
+ * hit area to 24x24 px. The inset is capped at 6 px per side so the hit area
+ * never reaches the neighbouring badge (`gap-1.5`).
+ */
+const DISMISS_HIT_AREA_CLASSNAME =
+  'relative after:absolute after:-inset-1.5 after:rounded-sm'
 
 interface AttendeeInputProps {
   value: AttendeeInputItem[]
@@ -49,8 +60,27 @@ export default function AttendeeInput({
   const [highlighted, setHighlighted] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
+  /**
+   * Bumped whenever an error is (re-)raised. The `<p role="alert">` below is
+   * keyed by it, so repeating the identical message replaces the DOM node and
+   * is therefore announced again by screen readers.
+   */
+  const [errorKey, setErrorKey] = useState(0)
+
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const comboboxId = useId()
+  const listboxId = `${comboboxId}-listbox`
+  const errorId = `${comboboxId}-error`
+  const optionId = (index: number) => `${comboboxId}-option-${index}`
+
+  const announceError = useCallback((message: string) => {
+    setError(message)
+    setErrorKey((key) => key + 1)
+  }, [])
+
+  const clearError = useCallback(() => setError(null), [])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -114,7 +144,7 @@ export default function AttendeeInput({
   const addAttendee = useCallback(
     (item: AttendeeInputItem) => {
       if (maxAttendees && value.length >= maxAttendees) {
-        setError(
+        announceError(
           t('eventForm.attendees.max_reached.string', { max: maxAttendees })
         )
         return
@@ -122,28 +152,28 @@ export default function AttendeeInput({
       if (
         value.some((a) => a.email.toLowerCase() === item.email.toLowerCase())
       ) {
-        setError(t('eventForm.attendees.already_added.string'))
+        announceError(t('eventForm.attendees.already_added.string'))
         return
       }
       onChange([...value, item])
       setInputValue('')
       setDebouncedQ('')
       setPanelDismissed(true)
-      setError(null)
+      clearError()
       inputRef.current?.focus()
     },
-    [value, onChange, maxAttendees, t]
+    [value, onChange, maxAttendees, t, announceError, clearError]
   )
 
   const handleAddRaw = useCallback(() => {
     const trimmed = inputValue.trim()
     if (!trimmed) return
     if (!isValidEmail(trimmed)) {
-      setError(t('eventForm.attendees.invalid_email.string'))
+      announceError(t('eventForm.attendees.invalid_email.string'))
       return
     }
     addAttendee({ email: trimmed })
-  }, [inputValue, addAttendee, t])
+  }, [inputValue, addAttendee, t, announceError])
 
   const handleRemove = useCallback(
     (email: string) => onChange(value.filter((a) => a.email !== email)),
@@ -158,6 +188,10 @@ export default function AttendeeInput({
     if (listLength === 0) return 0
     return Math.min(highlighted, listLength - 1)
   }, [highlighted, listLength])
+
+  /** The highlighted row is announced through aria-activedescendant. */
+  const activeOptionId =
+    isOpen && listLength > 0 ? optionId(effectiveHighlight) : undefined
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
@@ -230,14 +264,17 @@ export default function AttendeeInput({
                 <button
                   type="button"
                   onClick={() => handleRemove(attendee.email)}
-                  className={tagDismissButtonClassName(
-                    'ml-0.5 rounded-sm opacity-60 hover:opacity-100 focus-visible:ring-2'
+                  className={cn(
+                    DISMISS_HIT_AREA_CLASSNAME,
+                    tagDismissButtonClassName(
+                      'ml-0.5 rounded-sm opacity-60 hover:opacity-100 focus-visible:ring-2'
+                    )
                   )}
                   aria-label={t('eventForm.attendees.remove.string', {
                     email: attendee.email,
                   })}
                 >
-                  <X className="h-3 w-3" />
+                  <X aria-hidden="true" className="h-3 w-3" />
                 </button>
               )}
             </Badge>
@@ -259,7 +296,7 @@ export default function AttendeeInput({
               onChange={(e) => {
                 setInputValue(e.target.value)
                 setHighlighted(0)
-                if (error) setError(null)
+                if (error) clearError()
               }}
               onKeyDown={handleKeyDown}
               onFocus={() => {
@@ -272,19 +309,25 @@ export default function AttendeeInput({
               )}
               autoComplete="off"
               role="combobox"
+              aria-label={t('eventForm.attendees.search_label.string')}
               aria-expanded={isOpen}
               aria-autocomplete="list"
+              aria-controls={isOpen ? listboxId : undefined}
+              aria-activedescendant={activeOptionId}
+              aria-describedby={error ? errorId : undefined}
             />
           </div>
 
           {isOpen && (filteredSuggestions.length > 0 || hasDirectRow) && (
             <div
+              id={listboxId}
               className="border-border bg-popover absolute z-50 mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
               role="listbox"
             >
               {filteredSuggestions.map((user, idx) => (
                 <button
                   key={user.uid}
+                  id={optionId(idx)}
                   type="button"
                   role="option"
                   aria-selected={idx === effectiveHighlight}
@@ -338,6 +381,7 @@ export default function AttendeeInput({
               {hasDirectRow && (
                 <button
                   type="button"
+                  id={optionId(suggestionCount)}
                   role="option"
                   aria-selected={effectiveHighlight === suggestionCount}
                   onMouseEnter={() => setHighlighted(suggestionCount)}
@@ -353,7 +397,7 @@ export default function AttendeeInput({
                   )}
                 >
                   <UserPlus className="h-4 w-4 shrink-0" />
-                  {t('eventForm.attendees.add_email_direct', {
+                  {t('eventForm.attendees.add_email_direct.string', {
                     email: trimmedDebounced,
                   })}
                 </button>
@@ -363,7 +407,17 @@ export default function AttendeeInput({
         </div>
       )}
 
-      {error && <p className="text-destructive text-xs">{error}</p>}
+      {error && (
+        <p
+          key={errorKey}
+          id={errorId}
+          role="alert"
+          aria-live="polite"
+          className="text-destructive text-xs"
+        >
+          {error}
+        </p>
+      )}
     </div>
   )
 }

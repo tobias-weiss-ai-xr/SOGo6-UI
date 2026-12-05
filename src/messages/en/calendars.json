@@ -569,6 +569,10 @@
         "search_placeholder": {
           "string": "Search by name or email..."
         },
+        "search_label": {
+          "string": "Search attendees by name or email",
+          "context": "Accessible name for the attendee combobox input in the event form"
+        },
         "invalid_email": {
           "string": "Please enter a valid email address"
         },
