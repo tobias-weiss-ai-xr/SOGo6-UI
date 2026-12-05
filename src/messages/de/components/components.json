@@ -23,6 +23,16 @@
             "1d": "1 Tag vorher",
             "2d": "2 Tage vorher",
             "1w": "1 Woche vorher"
+        },
+        "seconds-input": {
+            "label": {
+                "string": "Sekunden",
+                "context": "Beschriftung für ein Zahlenfeld für eine Dauer in Sekunden"
+            },
+            "placeholder": {
+                "string": "0–500",
+                "context": "Platzhalter für den erlaubten Wertebereich in Sekunden"
+            }
         }
     }
 }
