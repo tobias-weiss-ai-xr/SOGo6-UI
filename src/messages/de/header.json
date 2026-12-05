@@ -37,7 +37,25 @@
         "admin": {
             "panel": {
                 "string": "Administrator-Bereich",
-                "context": "Title of the admin panel in the header dropdown"
+                "context": "Titel des Administrator-Bereichs im Header-Dropdown; wird zusätzlich als visuell verborgener Hinweis auf den Administrator-Bereich im Header verwendet"
+            }
+        },
+        "currentModule": {
+            "mail": {
+                "string": "Mail",
+                "context": "Visuell verborgener Hinweis im Header, der Mail als aktuellen Bereich benennt"
+            },
+            "addressBooks": {
+                "string": "Adressbücher",
+                "context": "Visuell verborgener Hinweis im Header, der Adressbücher als aktuellen Bereich benennt"
+            },
+            "calendars": {
+                "string": "Kalender",
+                "context": "Visuell verborgener Hinweis im Header, der Kalender als aktuellen Bereich benennt"
+            },
+            "tasks": {
+                "string": "Aufgaben",
+                "context": "Visuell verborgener Hinweis im Header, der Aufgaben als aktuellen Bereich benennt"
             }
         },
         "account": {

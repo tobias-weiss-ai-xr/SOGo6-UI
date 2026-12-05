@@ -37,7 +37,25 @@
         "admin": {
             "panel": {
                 "string": "Administrator Panel",
-                "context": "Title of the admin panel in the header dropdown"
+                "context": "Title of the admin panel in the header dropdown; also reused as the visually hidden header cue for the admin panel section"
+            }
+        },
+        "currentModule": {
+            "mail": {
+                "string": "Mail",
+                "context": "Visually hidden header cue naming Mail as the current section"
+            },
+            "addressBooks": {
+                "string": "Address Books",
+                "context": "Visually hidden header cue naming Address Books as the current section"
+            },
+            "calendars": {
+                "string": "Calendars",
+                "context": "Visually hidden header cue naming Calendars as the current section"
+            },
+            "tasks": {
+                "string": "Tasks",
+                "context": "Visually hidden header cue naming Tasks as the current section"
             }
         },
         "account": {
