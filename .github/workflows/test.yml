@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Run the Jest unit-test suite on every push to main and on PRs.
+# Regression guard for the 2026-12-12 async-env auto-SSO incident
+# (src/features/auth/components/__tests__/login-form-async-env.test.tsx).
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  jest:
+    name: Unit tests (jest)
+    runs-on: self-hosted
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run jest
+        run: npx jest --coverage=false --maxWorkers=50%
