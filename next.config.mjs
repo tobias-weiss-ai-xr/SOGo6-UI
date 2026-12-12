@@ -51,16 +51,19 @@ const nextConfig = {
                         value: 'same-origin',
                     },
                     // Content-Security-Policy: belt-and-braces behind the
-                    // front-door. The SPA is self-hosted (no CDN, no inline
-                    // scripts, no external assets besides the Google Fonts
-                    // listed) — lock it down so any residual XSS cannot
-                    // exfiltrate the localStorage JWT. 'self' + img-src data:
-                    // (inline email images) + connect-src same-origin API.
+                    // front-door. The SPA is self-hosted (no CDN, no external
+                    // assets besides the Google Fonts listed) — lock it down
+                    // so any residual XSS cannot exfiltrate the localStorage
+                    // JWT. NOTE: 'unsafe-inline' in script-src is REQUIRED for
+                    // Next.js — it emits inline bootstrap scripts (data-nextjs
+                    // / _R_ router) that 'self' alone blocks, which previously
+                    // rendered a blank page. img-src data: for inline email
+                    // images + connect-src same-origin API.
                     {
                         key: 'Content-Security-Policy',
                         value: [
                             "default-src 'self'",
-                            "script-src 'self'",
+                            "script-src 'self' 'unsafe-inline'",
                             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                             "font-src 'self' data: https://fonts.gstatic.com",
                             "img-src 'self' data: blob: https:",
