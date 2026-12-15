@@ -11,6 +11,7 @@ import {
   hasResourceAttendees,
 } from '@/features/resources/components/resource-event-indicator'
 import { useIsMobile } from '@/hooks/useMediaQuery'
+import { bestTextColorFor } from '@/lib/accessibility/utils'
 import { DATE_LOCALES } from '@/lib/i18n/date-locales'
 import {
   formDialogContentClassName,
@@ -241,7 +242,7 @@ function CalendarView({
         backgroundColor: color,
         borderRadius: '4px',
         opacity: event.status === 'cancelled' ? 0.5 : 0.9,
-        color: '#fff',
+        color: bestTextColorFor(color),
         border: `1px solid ${color}`,
         display: 'block',
         textDecoration: event.status === 'cancelled' ? 'line-through' : 'none',

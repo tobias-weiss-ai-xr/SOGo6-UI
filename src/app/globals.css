@@ -69,7 +69,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 5% 10%;
 
-    --primary: 180 25% 40%;
+    /* Brand teal. Lightness tuned so white-on-primary clears WCAG AA (4.5:1);
+       40% sat/40% light (#4d8080) only reaches 4.45 — just under. */
+    --primary: 180 28% 37%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 10% 96%; /* light blue-gray */
@@ -78,7 +80,8 @@
     --muted: 220 10% 96%;
     --muted-foreground: 220 10% 40%;
 
-    --accent: 180 25% 60%;
+    /* Hover/active accent with white foreground — must also clear AA. */
+    --accent: 180 35% 36%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 40%; /* strong red */
@@ -96,20 +99,24 @@
 
     --radius: 0.5rem;
 
-    --sidebar-background: 180 25% 40%;
+    /* Teal sidebar band. Darkened so white folder names clear WCAG AA
+       (was 40% = #4d8080 at 4.45:1). Active/hover uses a darker shade so the
+       selected row reads clearly and also clears AA. */
+    --sidebar-background: 180 25% 37%;
     --sidebar-background-secondary: 0 0% 100%; /* bg for the right sidebar */
     --sidebar-foreground: 0 0% 100%; /* white */
     --sidebar-foreground-secondary: 240 5% 10%; /* text color for the right sidebar */
     --sidebar-muted-foreground-secondary: 240 5% 10%;
-    --sidebar-primary: 180 60% 45%;
-    --sidebar-accent: 180 25% 60%;
+    --sidebar-primary: 180 50% 34%;
+    --sidebar-accent: 180 25% 30%; /* active/hover: darker than band, white = 6.96:1 */
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 180 60% 45%;
 
     --header-background: 0 0% 100%;
-    --header-foreground: 270 60% 60%;
-    --header-muted-foreground: 270 60% 60%;
+    /* Module title / header text: purple was 4.32:1 (#995cd6) — darkened. */
+    --header-foreground: 270 55% 47%;
+    --header-muted-foreground: 270 55% 47%;
   }
   .dark {
     --background: 220 15% 12%; /* deep blue-gray */
@@ -380,7 +387,7 @@
     --secondary-foreground: 0 0% 13%;
 
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 46%; /* rgba(0,0,0,.54) on white */
+    --muted-foreground: 0 0% 44%; /* SOGo5 secondary text rgba(0,0,0,.44); was .54 (4.41:1) */
 
     --accent: 180 31% 79%; /* #B2D6D3 light teal hover */
     --accent-foreground: 0 0% 13%;
